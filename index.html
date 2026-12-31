@@ -1,417 +1,278 @@
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
-    <title>fdgdfgdgd</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>寂寞 · 忘情水</title>
+<style>
+:root {
+  --vh: 100%;
+  --radius: 14px;
+  --blur: 6px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  height: calc(var(--vh) * 100);
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+  display: flex; justify-content: center; align-items: center;
+  background: #000;
+  cursor: crosshair;
+}
+@media (hover: none) {
+  body { cursor: default; }
+}
 
-        body {
-            min-height: 100vh;
-            font-family: system-ui, -apple-system, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: clamp(1.5rem, 5vw, 3rem);
-            position: relative;
-            /* 星空山水树高清背景（免费图库）*/
-            background: url('https://images.pexels.com/photos/1252869/pexels-photo-1252869.jpeg?auto=compress&cs=tinysrgb&w=1600&h=900&fit=crop') no-repeat center center fixed;
-            background-size: cover;
-            text-align: center;
-        }
+/* ===== 背景 ===== */
+.bg-container {
+  position: fixed; inset: -30px; z-index: 0;
+}
+.bg-img {
+  position: absolute; inset: 0;
+  background-size: cover; background-position: center;
+  opacity: 0; transition: opacity .9s ease;
+}
+.bg-img.active { opacity: 1; }
+.bg-img:nth-child(1) { background-image: url('https://images.unsplash.com/photo-1550684848-fac1c5b4e853?w=1920'); }
+.bg-img:nth-child(2) { background-image: url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1920'); }
+.bg-img:nth-child(3) { background-image: url('https://images.unsplash.com/photo-1519681393784-d120267933ba?w=1920'); }
+.bg-img:nth-child(4) { background-image: url('https://images.unsplash.com/photo-1507146426996-ef05306b995a?w=1920'); }
 
-        /* 柔和遮罩，增强文字可读性但保持背景通透 */
-        body::before {
-            content: '';
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.35);
-            backdrop-filter: blur(1px);
-            z-index: 0;
-            pointer-events: none;
-        }
+.bg-overlay {
+  position: fixed; inset: 0; z-index: 1;
+  background: radial-gradient(ellipse at center, rgba(0,0,0,.25), rgba(0,0,0,.85));
+}
+.noise {
+  position: fixed; inset: 0; z-index: 2; opacity: .045; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
 
-        /* 主内容容器 - 无背景、无边框，仅用于布局 */
-        .content {
-            position: relative;
-            z-index: 2;
-            width: 100%;
-            max-width: 800px;
-            margin: 0 auto;
-        }
+/* ===== 内容 ===== */
+.content {
+  position: relative; z-index: 10;
+  width: min(92vw, 720px);
+  text-align: center; padding: 20px;
+}
+.title {
+  color: #fff; font-size: clamp(16px, 3vw, 34px);
+  letter-spacing: 12px; font-weight: 300;
+  margin-bottom: clamp(24px, 5vh, 56px);
+  text-shadow: 0 2px 18px rgba(0,0,0,.7);
+}
+nav { display: flex; flex-direction: column; gap: clamp(10px, 2vh, 16px); }
 
-        /* 标题 - 加大加高 */
-        .title {
-            font-size: clamp(2.2rem, 8vw, 3.5rem);
-            font-weight: 800;
-            color: #ffffff;
-            margin-bottom: 1rem;
-            text-shadow: 0 4px 12px rgba(0,0,0,0.4);
-            letter-spacing: -0.5px;
-            transition: color 0.6s ease;
-            line-height: 1.2;
-        }
+/* ===== 卡片 ===== */
+.link-wrapper {
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(255,255,255,.06);
+  backdrop-filter: blur(var(--blur));
+  -webkit-backdrop-filter: blur(var(--blur));
+  transition: background .3s, border-color .3s;
+}
+.link-wrapper:hover {
+  background: rgba(255,255,255,.08);
+  border-color: rgba(255,255,255,.14);
+}
 
-        /* 描述 - 加大加高 */
-        .desc {
-            font-size: clamp(1.1rem, 4vw, 1.5rem);
-            color: #ffffff;
-            margin-bottom: 2.5rem;
-            line-height: 1.5;
-            text-shadow: 0 2px 6px rgba(0,0,0,0.4);
-            font-weight: 500;
-            max-width: 90%;
-            margin-left: auto;
-            margin-right: auto;
-        }
+.link {
+  position: relative;
+  display: block;
+  padding: clamp(14px, 2.4vh, 18px) 16px;
+  text-decoration: none;
+  color: #fff;
+  font-size: clamp(28px, 7vw, 72px);
+  font-weight: 900;
+  letter-spacing: 4px;
+  text-shadow: 0 4px 22px rgba(0,0,0,.6);
+  overflow: hidden;
+}
+.link span {
+  position: relative; z-index: 1;
+}
+.link small {
+  display: block;
+  font-size: clamp(10px, 2vw, 14px);
+  font-weight: 400;
+  letter-spacing: 6px;
+  opacity: .7;
+  margin-top: 4px;
+}
 
-        /* 链接容器：垂直排列，居中对齐，间距增大 */
-        .links-grid {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 1.5rem;   /* 按钮之间间距增大 */
-            margin-bottom: 2rem;
-        }
+/* 渐变条 */
+.link::before {
+  content: "";
+  position: absolute; inset: 0;
+  transform: scaleX(0); transform-origin: left;
+  transition: transform .45s cubic-bezier(.7,0,.3,1);
+  z-index: 0;
+}
+.link:hover::before, .link.active::before { transform: scaleX(1); }
 
-        /* 按钮样式 - 加高加宽，视觉整齐，动态效果保留 */
-        .link-item {
-            display: inline-flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 1.2rem;
-            background: rgba(10, 15, 30, 0.78);
-            backdrop-filter: blur(4px);
-            border-radius: 80px;        /* 更大圆角匹配加高 */
-            padding: 1rem 2.2rem;       /* 上下内边距增加，加高；左右内边距增加，加宽 */
-            text-decoration: none;
-            transition: background 0.6s ease, transform 0.25s ease, box-shadow 0.3s ease;
-            border: 1px solid rgba(255, 255, 255, 0.35);
-            width: 340px;               /* 基础宽度加宽 */
-            max-width: 85vw;            /* 小屏幕自适应 */
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
-            cursor: pointer;
-            position: relative;
-            overflow: hidden;
-            /* 脉冲动画 */
-            animation: subtlePulse 2s infinite ease-in-out;
-        }
+.link:nth-child(1)::before { background: linear-gradient(135deg,#00e5ff,#0077ff); }
+.link:nth-child(2)::before { background: linear-gradient(135deg,#ff2e93,#ff6a00); }
+.link:nth-child(3)::before { background: linear-gradient(135deg,#ffd200,#ff6a00); }
+.link:nth-child(4)::before { background: linear-gradient(135deg,#7CFF6B,#00b894); }
 
-        /* 脉冲动画 - 适应更大按钮 */
-        @keyframes subtlePulse {
-            0% {
-                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25), 0 0 0 0 rgba(255, 255, 255, 0);
-            }
-            50% {
-                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 0 6px rgba(255, 255, 255, 0.15);
-            }
-            100% {
-                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25), 0 0 0 0 rgba(255, 255, 255, 0);
-            }
-        }
+/* ===== Footer ===== */
+.footer {
+  margin-top: clamp(26px, 5vh, 56px);
+  color: rgba(255,255,255,.25);
+  font-size: 11px; letter-spacing: 5px;
+}
 
-        /* 悬浮动画 */
-        @media (hover: hover) {
-            .link-item:hover {
-                transform: translateY(-6px) translateX(4px);
-                background: rgba(70, 120, 200, 0.92) !important;
-                border-color: rgba(255, 255, 255, 0.7);
-                box-shadow: 0 18px 32px rgba(0, 80, 200, 0.6), 0 0 0 3px rgba(255, 255, 255, 0.25);
-                animation: none;
-            }
-            .link-item:hover .link-arrow {
-                transform: translateX(10px);
-                color: white;
-            }
-        }
+/* ===== Loader ===== */
+.loader {
+  position: fixed; inset: 0; z-index: 9999;
+  background: #0a0a0a;
+  display: flex; justify-content: center; align-items: center;
+  transition: opacity .6s, visibility .6s;
+}
+.loader.hidden { opacity: 0; visibility: hidden; }
+.spinner {
+  width: 36px; height: 36px;
+  border: 3px solid rgba(255,255,255,.15);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin .9s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
 
-        /* 光泽扫过效果 - 适应更大按钮 */
-        .link-item::before {
-            content: '';
-            position: absolute;
-            top: -50%;
-            left: -60%;
-            width: 200%;
-            height: 200%;
-            background: linear-gradient(
-                115deg,
-                transparent 30%,
-                rgba(255, 255, 255, 0.35) 50%,
-                transparent 70%
-            );
-            transform: rotate(25deg);
-            transition: left 0.5s ease;
-            pointer-events: none;
-        }
+/* ===== Dots ===== */
+.dots {
+  position: fixed; bottom: max(18px, env(safe-area-inset-bottom));
+  left: 50%; transform: translateX(-50%);
+  z-index: 20;
+  display: flex; gap: 10px;
+}
+.dot {
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.25);
+  transition: background .3s, transform .3s;
+}
+.dot.active { background: #fff; transform: scale(1.2); }
 
-        .link-item:hover::before {
-            left: 100%;
-            transition: left 0.6s ease;
-        }
-
-        .link-item:active {
-            transform: scale(0.96);
-            transition: transform 0.08s;
-        }
-
-        .link-info {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            position: relative;
-            z-index: 1;
-        }
-
-        .link-icon {
-            font-size: 1.4rem;          /* 图标加大 */
-            opacity: 0.95;
-        }
-
-        .link-name {
-            font-weight: 600;
-            color: #ffffff;
-            font-size: 1.1rem;          /* 文字加大 */
-            white-space: nowrap;
-            letter-spacing: 0.5px;
-            text-shadow: 0 1px 2px rgba(0,0,0,0.2);
-        }
-
-        .link-arrow {
-            color: #e0f0ff;
-            font-size: 1.1rem;           /* 箭头加大 */
-            transition: transform 0.25s ease;
-            position: relative;
-            z-index: 1;
-        }
-
-        .footer-note {
-            margin-top: 2.8rem;
-            font-size: 0.85rem;
-            color: #f0f5ff;
-            border-top: 1px solid rgba(255, 255, 255, 0.35);
-            padding-top: 1.5rem;
-            text-shadow: 0 1px 3px rgba(0,0,0,0.4);
-            font-weight: 500;
-            letter-spacing: 0.5px;
-        }
-
-        /* ========= 响应式适配 ========= */
-        @media (max-width: 480px) {
-            .link-item {
-                width: 280px;            /* 小屏幕适当缩窄但仍比之前宽 */
-                padding: 0.85rem 1.5rem;
-            }
-            .link-name {
-                font-size: 1rem;
-                white-space: nowrap;
-            }
-            .link-icon {
-                font-size: 1.2rem;
-            }
-            .link-arrow {
-                font-size: 1rem;
-            }
-            .links-grid {
-                gap: 1.2rem;
-            }
-            .desc {
-                max-width: 100%;
-                margin-bottom: 2rem;
-            }
-            .footer-note {
-                margin-top: 2rem;
-                padding-top: 1.2rem;
-            }
-            /* 移动端简化光泽效果 */
-            .link-item::before {
-                display: none;
-            }
-        }
-
-        @media (min-width: 481px) and (max-width: 768px) {
-            .link-item {
-                width: 300px;
-                padding: 0.9rem 1.8rem;
-            }
-            .link-name {
-                font-size: 1.05rem;
-            }
-            .link-icon {
-                font-size: 1.3rem;
-            }
-        }
-
-        @media (min-width: 769px) and (max-width: 1024px) {
-            .link-item {
-                width: 320px;
-                padding: 1rem 2rem;
-            }
-        }
-
-        @media (min-width: 1025px) {
-            .link-item {
-                width: 360px;
-                padding: 1.1rem 2.4rem;
-            }
-            .link-name {
-                font-size: 1.2rem;
-            }
-            .link-icon {
-                font-size: 1.5rem;
-            }
-            .link-arrow {
-                font-size: 1.2rem;
-            }
-            .title {
-                font-size: 3.8rem;
-            }
-            .desc {
-                font-size: 1.5rem;
-            }
-        }
-
-        @media (min-width: 1600px) {
-            .content {
-                max-width: 900px;
-            }
-            .link-item {
-                width: 400px;
-                padding: 1.2rem 2.6rem;
-            }
-        }
-
-        @media (orientation: landscape) and (max-height: 550px) {
-            body {
-                padding: 1rem;
-            }
-            .title {
-                margin-bottom: 0.5rem;
-            }
-            .desc {
-                margin-bottom: 1.2rem;
-            }
-            .links-grid {
-                gap: 1rem;
-            }
-            .footer-note {
-                margin-top: 1.2rem;
-                padding-top: 0.8rem;
-            }
-            .link-item {
-                padding: 0.7rem 1.8rem;
-                width: 300px;
-            }
-            .link-name {
-                font-size: 1rem;
-            }
-        }
-
-        body, body::before {
-            background-attachment: fixed;
-        }
-    </style>
+/* ===== Mobile tweaks ===== */
+@media (hover: none) {
+  .link-wrapper:hover { background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.06); }
+  .link:hover { transform: none; }
+}
+</style>
 </head>
 <body>
 
-    <div class="content">
-        <h1 class="title">2988c.cc</h1>
-        <p class="desc">请记住永久域名.</p>
+<div class="loader"><div class="spinner"></div></div>
 
-        <div class="links-grid">
-            <a href="https://survey.123u.com/file/e6280696a68bf1103ab38e68ad599c00/041d2c3c04c0418a8c94b9a3e1ea3197.html?ldk=15HUVYoh9yC2" class="link-item" target="_blank" rel="noopener noreferrer">
-                <div class="link-info">
-                    <span class="link-icon">🌹</span>
-                    <span class="link-name">红楼梦</span>
-                </div>
-                <span class="link-arrow">🤟</span>
-            </a>
+<div class="bg-container">
+  <div class="bg-img active"></div>
+  <div class="bg-img"></div>
+  <div class="bg-img"></div>
+  <div class="bg-img"></div>
+</div>
+<div class="bg-overlay"></div>
+<div class="noise"></div>
 
-            <a href="http://kkdu82.djgg46.bdcdn.zjyxqb.cn/zz/nphw71?QUPF" class="link-item" target="_blank" rel="noopener noreferrer">
-                <div class="link-info">
-                    <span class="link-icon">🌻</span>
-                    <span class="link-name">太子</span>
-                </div>
-                <span class="link-arrow">🤟</span>
-            </a>
+<div class="content">
+  <h1 class="title">寂寞 · 忘情水</h1>
+  <nav>微信扫码进不去换浏览器扫码
+    <div class="link-wrapper"><a class="link" href="http://kjrranxx.r.hzmyjd.cn/s/15G7aG" target="_blank"><span>巨 乳</span><small>网址867B.cc</small></a></div>
+    <div class="link-wrapper"><a class="link" href="http://ngsd50.xmhy91.bdcdn.zjyxqb.cn/zz/aubr96?MuVq" target="_blank"><span>黑 丝</span><small>网址867B.cc</small></a></div>
+    <div class="link-wrapper"><a class="link" href="http://rk1.4u8.cn/rk1.html?u=bucket_6963c3bfb0d48" target="_blank"><span>制 服</span><small>网址867B.cc</small></a></div>
+    <div class="link-wrapper"><a class="link" href="http://kjrranxx.r.hzmyjd.cn/s/15G7aG" target="_blank"><span>调 教</span><small>网址867B.cc</small></a></div>
+  </nav>
+  <div class="footer">微信扫码进不去换浏览器扫码</div>
+</div>
 
-            <a href="http://Rrb4p.0202.upec.com.cn/5y9ELn4q/706?t=pages/wapredirect" class="link-item" target="_blank" rel="noopener noreferrer">
-                <div class="link-info">
-                    <span class="link-icon">🍁</span>
-                    <span class="link-name">苹果</span>
-                </div>
-                <span class="link-arrow">🤟</span>
-            </a>
+<div class="dots">
+  <div class="dot active" data-i="0"></div>
+  <div class="dot" data-i="1"></div>
+  <div class="dot" data-i="2"></div>
+  <div class="dot" data-i="3"></div>
+</div>
 
-           <a href="http://wiwy.o.rcg.jx.cn/s/15GPTX" class="link-item" target="_blank" rel="noopener noreferrer">
-                <div class="link-info">
-                    <span class="link-icon">🍁</span>
-                    <span class="link-name">芙蓉王</span>
-                </div>
-                <span class="link-arrow">🤟</span>
-            </a>
-          
-        </div>
+<script>
+/* ===== iOS vh fix ===== */
+function setVh(){
+  document.documentElement.style.setProperty('--vh', window.innerHeight * 0.01 + 'px');
+}
+setVh();
+window.addEventListener('resize', setVh);
+window.addEventListener('orientationchange', setVh);
 
-        <div class="footer-note">
-            点击进不去，可能网络问题，更换一下浏览器试试，全天更新
-        </div>
-    </div>
+/* ===== Device detect ===== */
+const isMobile = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
 
-    <script>
-        (function() {
-            // 按钮背景色方案
-            const buttonColors = [
-                'rgba(45, 55, 85, 0.78)',
-                'rgba(65, 45, 95, 0.78)',
-                'rgba(35, 70, 80, 0.78)',
-                'rgba(85, 45, 65, 0.78)',
-                'rgba(40, 60, 105, 0.78)',
-                'rgba(70, 50, 75, 0.78)',
-                'rgba(30, 80, 70, 0.78)'
-            ];
+/* ===== Parallax (PC only) ===== */
+const bg = document.querySelector('.bg-container');
+if(!isMobile){
+  let tx=0,ty=0,cx=0,cy=0;
+  document.addEventListener('mousemove', e=>{
+    tx=(e.clientX/window.innerWidth-.5)*2;
+    ty=(e.clientY/window.innerHeight-.5)*2;
+  });
+  function ani(){
+    cx+=(tx-cx)*.04; cy+=(ty-cy)*.04;
+    bg.style.transform=`translate(${-cx*18}px,${-cy*18}px)`;
+    requestAnimationFrame(ani);
+  }
+  ani();
+}
 
-            // 主标题颜色方案
-            const titleColors = [
-                '#FFE6B3',
-                '#C5C6FF',
-                '#A0E7E5',
-                '#FFB7B2',
-                '#B5F0D1',
-                '#FADADD',
-                '#FFD966'
-            ];
+/* ===== Background switch ===== */
+const links = document.querySelectorAll('.link');
+const imgs = document.querySelectorAll('.bg-img');
+const dots = document.querySelectorAll('.dot');
+let current=0, timer=null;
 
-            const buttons = document.querySelectorAll('.link-item');
-            const titleElement = document.querySelector('.title');
-            
-            if (buttons.length === 0 || !titleElement) return;
-            
-            let colorIndex = 0;
-            
-            function updateColors() {
-                const newButtonColor = buttonColors[colorIndex % buttonColors.length];
-                buttons.forEach(btn => {
-                    btn.style.backgroundColor = newButtonColor;
-                });
-                
-                const newTitleColor = titleColors[colorIndex % titleColors.length];
-                titleElement.style.color = newTitleColor;
-                
-                colorIndex = (colorIndex + 1) % Math.max(buttonColors.length, titleColors.length);
-            }
-            
-            updateColors();
-            setInterval(updateColors, 3000);
-        })();
-    </script>
-    <!-- 背景：Pexels 免费图库，星空山水树木 -->
+function activate(i){
+  current=i;
+  imgs.forEach((img,idx)=>img.classList.toggle('active',idx===i));
+  links.forEach((l,idx)=>l.classList.toggle('active',idx===i));
+  dots.forEach((d,idx)=>d.classList.toggle('active',idx===i));
+}
+
+links.forEach((link,i)=>{
+  if(isMobile){
+    link.addEventListener('click',()=>activate(i));
+  }else{
+    link.addEventListener('mouseenter',()=>activate(i));
+    link.addEventListener('mouseleave',()=>activate(0));
+  }
+});
+dots.forEach(d=>d.addEventListener('click',()=>activate(+d.dataset.i)));
+
+/* ===== Swipe (mobile) ===== */
+if(isMobile){
+  let sx=0;
+  document.addEventListener('touchstart',e=>sx=e.touches[0].clientX);
+  document.addEventListener('touchend',e=>{
+    const dx=e.changedTouches[0].clientX-sx;
+    if(Math.abs(dx)>60){
+      activate((current+(dx<0?1:-1)+imgs.length)%imgs.length);
+    }
+  });
+}
+
+/* ===== Autoplay (mobile only) ===== */
+if(isMobile){
+  timer=setInterval(()=>activate((current+1)%imgs.length),4000);
+  [bg,document.querySelector('.content')].forEach(el=>{
+    el.addEventListener('touchstart',()=>clearInterval(timer));
+  });
+}
+
+/* ===== Loader safety ===== */
+const loader=document.querySelector('.loader');
+setTimeout(()=>loader.classList.add('hidden'),2500);
+window.addEventListener('DOMContentLoaded',()=>setTimeout(()=>loader.classList.add('hidden'),800));
+
+/* ===== Prevent double-tap zoom ===== */
+let lastTap=0;
+document.addEventListener('touchstart',e=>{
+  const now=Date.now();
+  if(now-lastTap<300) e.preventDefault();
+  lastTap=now;
+},{passive:false});
+</script>
 </body>
 </html>
-
- 
